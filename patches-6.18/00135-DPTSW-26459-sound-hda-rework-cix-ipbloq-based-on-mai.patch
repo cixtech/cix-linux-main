@@ -18,9 +18,9 @@ index 111111111111..222222222222 100644
 --- a/sound/hda/codecs/realtek/alc269.c
 +++ b/sound/hda/codecs/realtek/alc269.c
 @@ -3998,6 +3998,13 @@ enum {
- 	ALC289_FIXUP_ASUS_ZEPHYRUS_DUAL_SPK,
  	ALC256_FIXUP_VAIO_RPL_MIC_NO_PRESENCE,
  	ALC245_FIXUP_ACER_MICMUTE_LED,
+ 	ALC245_FIXUP_CS35L41_I2C_2_MUTE_MICMUTE_LED,
 +	ALC256_FIXUP_CIX_SKY1_EVB,
 +	ALC256_FIXUP_CIX_SKY1_EVB_COEF,
 +	ALC256_FIXUP_CIX_SKY1_ORION_O6,
@@ -140,9 +140,9 @@ index 111111111111..222222222222 100644
  	[ALC233_FIXUP_WUJIE_SPEAKERS] = {
  		.type = HDA_FIXUP_PINS,
 @@ -6533,6 +6641,79 @@ static const struct hda_fixup alc269_fixups[] = {
- 		.v.func = alc285_fixup_hp_coef_micmute_led,
+ 		.v.func = alc245_fixup_cs35l41_mute_micmute,
  		.chained = true,
- 		.chain_id = ALC2XX_FIXUP_HEADSET_MIC,
+ 		.chain_id = ALC287_FIXUP_CS35L41_I2C_2,
 +	},
 +	/* CIX Sky1 boards: model-name matched (cix,model), shared codec SSID. */
 +	[ALC256_FIXUP_CIX_SKY1_EVB] = {
