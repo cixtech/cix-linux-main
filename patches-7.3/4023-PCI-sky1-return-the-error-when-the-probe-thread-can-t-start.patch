@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jbuck2005 <59450931+jbuck2005@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 20:50:00 +0000
+Subject: [PATCH] PCI: sky1: return the error when the probe thread can't start
+
+sky1_pcie_probe() starts the rest of the probe in a kthread.  When
+kthread_run() fails, the error path turns the clocks off, frees the
+ECAM mapping and powers the slot down, but then returns ret, which
+still holds the 0 from the last clock call.  The driver core takes
+that as a successful bind, so the device stays bound with nothing set
+up behind it, and nothing retries it.
+
+Return the error from kthread_run().
+
+Signed-off-by: jbuck2005 <59450931+jbuck2005@users.noreply.github.com>
+---
+ drivers/pci/controller/cadence/pci-sky1-cix.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/pci/controller/cadence/pci-sky1-cix.c b/drivers/pci/controller/cadence/pci-sky1-cix.c
+index cb54ee9..240cb2b 100644
+--- a/drivers/pci/controller/cadence/pci-sky1-cix.c
++++ b/drivers/pci/controller/cadence/pci-sky1-cix.c
+@@ -2517,6 +2517,7 @@ static int sky1_pcie_probe(struct platform_device *pdev)
+ 	tsk = kthread_run(sky1_pcie_really_probe, pcie, "sky1-pcie");
+ 	if (IS_ERR(tsk)) {
+ 		dev_err(dev, "start sky1-pcie thread failed\n");
++		ret = PTR_ERR(tsk);
+ 		goto err_th;
+ 	}
+ 
+-- 
+2.43.0
+
